@@ -78,6 +78,20 @@
       if (event) { event.properties = Object.assign({}, event.properties, phPageProps) }
       return event
     },
+    {{- with $.Site.Params.PostHogEventPath }}
+    {{- /* Filter lists (EasyPrivacy/Ghostery) block any URL with "/e/" plus
+         ip= and compression= params, on any domain, so a proxy alone can't
+         save the default /i/v0/e/ endpoint. PostHog's remote config sets the
+         endpoint at runtime and the SDK has no option for it, so pin the
+         instance property here; the site's proxy maps this path to /i/v0/e/. */}}
+    loaded: function (ph) {
+      Object.defineProperty(ph, 'analyticsDefaultEndpoint', {
+        configurable: true,
+        get: function () { return {{ . }} },
+        set: function () {},
+      })
+    },
+    {{- end }}
   })
 </script>
 {{ end }}
